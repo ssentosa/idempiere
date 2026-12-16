@@ -404,6 +404,17 @@ public class Doc_Inventory extends Doc
 									return null;
 								}
 							}						
+						} else {
+							BigDecimal amt = costDetailAmt;
+							if (!MCostDetail.createInventory(as, line.getAD_Org_ID(),
+									line.getM_Product_ID(), line.getM_AttributeSetInstance_ID(),
+									line.get_ID(), 0,
+									amt, line.getQty(),
+									line.getDescription(), getTrxName()))
+							{
+								p_Error = "Failed to create cost detail record";
+								return null;
+							}
 						}
 					} 
 					else

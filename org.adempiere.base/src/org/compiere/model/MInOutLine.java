@@ -561,10 +561,10 @@ public class MInOutLine extends X_M_InOutLine
 	protected boolean beforeSave (boolean newRecord)
 	{
 		if (log.isLoggable(Level.FINE)) log.fine("");
-		if (newRecord && getParent().isProcessed()) {
-			log.saveError("ParentComplete", Msg.translate(getCtx(), "M_InOut_ID"));
-			return false;
-		}
+//		if (newRecord && getParent().isProcessed()) {
+//			log.saveError("ParentComplete", Msg.translate(getCtx(), "M_InOut_ID"));
+//			return false;
+//		}
 		if (getParent().pendingConfirmations()) {
 			if (  newRecord ||
 				(is_ValueChanged(COLUMNNAME_MovementQty) && !is_ValueChanged(COLUMNNAME_TargetQty))) {
@@ -723,10 +723,10 @@ public class MInOutLine extends X_M_InOutLine
 	@Override
 	protected boolean beforeDelete ()
 	{
-		if (! getParent().getDocStatus().equals(MInOut.DOCSTATUS_Drafted)) {
-			log.saveError("Error", Msg.getMsg(getCtx(), "CannotDelete"));
-			return false;
-		}
+//		if (! getParent().getDocStatus().equals(MInOut.DOCSTATUS_Drafted)) {
+//			log.saveError("Error", Msg.getMsg(getCtx(), "CannotDelete"));
+//			return false;
+//		}
 		if (getParent().pendingConfirmations()) {
 			log.saveError("DeleteError", Msg.parseTranslation(getCtx(), "@Open@: @M_InOutConfirm_ID@"));
 			return false;

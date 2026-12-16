@@ -1938,16 +1938,16 @@ public class MPayment extends X_C_Payment
 				m_processMsg = order.getProcessMsg();
 				order.saveEx(get_TrxName());
 				//	Set Invoice
-				MInvoice[] invoices = order.getInvoices();
-				int length = invoices.length;
-				if (length > 0)		//	get last invoice
-					setC_Invoice_ID (invoices[length-1].getC_Invoice_ID());
-				//
-				if (getC_Invoice_ID() == 0)
-				{
-					m_processMsg = "@NotFound@ @C_Invoice_ID@";
-					return DocAction.STATUS_Invalid;
-				}
+//				MInvoice[] invoices = order.getInvoices();
+//				int length = invoices.length;
+//				if (length > 0)		//	get last invoice
+//					setC_Invoice_ID (invoices[length-1].getC_Invoice_ID());
+//				//
+//				if (getC_Invoice_ID() == 0)
+//				{
+//					m_processMsg = "@NotFound@ @C_Invoice_ID@";
+//					return DocAction.STATUS_Invalid;
+//				}
 			}	//	WaitingPayment
 		}
 		
@@ -2051,18 +2051,21 @@ public class MPayment extends X_C_Payment
 		if (getC_Charge_ID() != 0)
 		{
 			setIsAllocated(true);
+		} else {
+			allocateIt();	//	Create Allocation Records
+			testAllocation();
 		}
 
-		ICreditManager creditManager = Core.getCreditManager(this);
-		if (creditManager != null)
-		{
-			CreditStatus status = creditManager.checkCreditStatus(DOCACTION_Complete);
-			if (status.isError())
-			{
-				m_processMsg = status.getErrorMsg();
-				return DocAction.STATUS_Invalid;
-			}
-		}
+//		ICreditManager creditManager = Core.getCreditManager(this);
+//		if (creditManager != null)
+//		{
+//			CreditStatus status = creditManager.checkCreditStatus(DOCACTION_Complete);
+//			if (status.isError())
+//			{
+//				m_processMsg = status.getErrorMsg();
+//				return DocAction.STATUS_Invalid;
+//			}
+//		}
 		
 		//	Counter Doc
 		MPayment counter = createCounterDoc();

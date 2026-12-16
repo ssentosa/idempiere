@@ -154,6 +154,13 @@ public class MOrderPaySchedule extends X_C_OrderPaySchedule
 		setC_Order_ID(order.getC_Order_ID());
 		setC_PaySchedule_ID(paySchedule.getC_PaySchedule_ID());
 		
+		// Added by SS, Surya Sentosa, TaxAmount Related
+		BigDecimal taxAmt = Env.ZERO;
+		MOrderTax[] orderTaxes = order.getTaxes(true);
+		for (MOrderTax orderTax : orderTaxes) {
+			taxAmt = taxAmt.add(orderTax.getTaxAmt());
+		}
+		// End Added
 		//	Amounts
 		int scale = MCurrency.getStdPrecision(getCtx(), order.getC_Currency_ID());
 		BigDecimal due = order.getGrandTotal();
@@ -171,6 +178,12 @@ public class MOrderPaySchedule extends X_C_OrderPaySchedule
 			BigDecimal discount = due.multiply(paySchedule.getDiscount())
 				.divide(Env.ONEHUNDRED, scale, RoundingMode.HALF_UP);
 			setDiscountAmt (discount);
+			// Added by SS, Surya Sentosa, Kosta-Consulting
+			BigDecimal scheduleTax = Env.ZERO;
+			scheduleTax = taxAmt.multiply(paySchedule.getPercentage())
+					.divide(Env.ONEHUNDRED, scale, RoundingMode.HALF_UP);
+			set_Value("TaxAmt", scheduleTax);
+			// End Added
 			setIsValid(true);
 		}
 		

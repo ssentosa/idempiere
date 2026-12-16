@@ -1114,6 +1114,25 @@ public class MCostDetail extends X_M_CostDetail
 				cost.add(amt, qty);
 				if (log.isLoggable(Level.FINER)) log.finer("PO - Standard - " + cost);
 			}
+			//added by SS, Surya Sentosa, for fifo costing
+			else if (ce.isFifo() && !costAdjustment)
+			{
+				//	Interface
+				if (cost.getCurrentCostPrice().signum() == 0
+						&& cost.getCurrentCostPriceLL().signum() == 0)
+				{
+					cost.setCurrentCostPrice(price);
+					if (cost.getCurrentCostPrice().signum() == 0)
+					{
+						cost.setCurrentCostPrice(MCost.getSeedCosts(product, M_ASI_ID, 
+								as, Org_ID, ce.getCostingMethod(), getC_OrderLine_ID()));
+					}
+					if (log.isLoggable(Level.FINEST)) log.finest("PO - FIFO - CurrentCostPrice(seed)="+cost.getCurrentCostPrice()+", price="+price);
+				}
+				cost.add(amt, qty);
+				if (log.isLoggable(Level.FINER)) log.finer("PO - FIFO - " + cost);
+			}
+			//end added by SS, Surya Sentosa
 			else if (ce.isUserDefined())
 			{
 				//	Interface
@@ -1142,9 +1161,10 @@ public class MCostDetail extends X_M_CostDetail
 			else if (ce.isFifo()
 				|| ce.isLifo())
 			{
+				boolean addition = qty.signum() > 0;
 				//	Real ASI - costing level Org
 				MCostQueue cq = MCostQueue.get(product, getM_AttributeSetInstance_ID(), 
-					as, Org_ID, ce.getM_CostElement_ID(), get_TrxName());
+					as, Org_ID, ce.getM_CostElement_ID(), addition, get_TrxName());
 				cq.setCosts(amt, qty, precision);
 				cq.saveEx();
 				//	Get Costs - costing level Org/ASI
@@ -1292,7 +1312,7 @@ public class MCostDetail extends X_M_CostDetail
 					{
 						//	Real ASI - costing level Org
 						MCostQueue cq = MCostQueue.get(product, getM_AttributeSetInstance_ID(), 
-							as, Org_ID, ce.getM_CostElement_ID(), get_TrxName());
+							as, Org_ID, ce.getM_CostElement_ID(), addition, get_TrxName());
 						cq.setCosts(amt, qty, precision);
 						cq.saveEx();
 					}

@@ -43,9 +43,11 @@ import org.compiere.model.MCurrency;
 import org.compiere.model.MFactAcct;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInOutLine;
+import org.compiere.model.MInOutLineMA;
 import org.compiere.model.MInvoice;
 import org.compiere.model.MInvoiceLine;
 import org.compiere.model.MMatchInv;
+import org.compiere.model.MMatchPO;
 import org.compiere.model.MOrderLandedCostAllocation;
 import org.compiere.model.MTax;
 import org.compiere.model.MUOM;
@@ -55,6 +57,7 @@ import org.compiere.model.X_M_Cost;
 import org.compiere.util.DB;
 import org.compiere.util.Env;
 import org.compiere.util.Trx;
+import org.compiere.util.Util;
 
 /**
  *  Post MatchInv Documents.
@@ -691,13 +694,21 @@ public class Doc_MatchInv extends Doc
 				tQty = tQty.add(getQty());
 						
 			// Set Total Amount and Total Quantity from Matched Invoice 
-			if (!MCostDetail.createInvoice(as, getAD_Org_ID(), 
-					getM_Product_ID(), matchInv.getM_AttributeSetInstance_ID(),
-					m_invoiceLine.getC_InvoiceLine_ID(), 0,		//	No cost element
-					tAmt, tQty,	getDescription(), getTrxName()))
-			{
-				return "Failed to create cost detail record";
+			if (as.getCostingLevel().equalsIgnoreCase(MAcctSchema.COSTINGLEVEL_BatchLot)) {
+				//Added by SS, Surya Sentosa, for FIFO Batch Lot Costing
+				String error = createCostDetailBatchLot(as, matchInv, tAmt, tQty);
+				if (!Util.isEmpty(error))
+					return error;
+			} else {
+				if (!MCostDetail.createInvoice(as, getAD_Org_ID(), 
+						getM_Product_ID(), matchInv.getM_AttributeSetInstance_ID(),
+						m_invoiceLine.getC_InvoiceLine_ID(), 0,		//	No cost element
+						tAmt, tQty,	getDescription(), getTrxName()))
+				{
+					return "Failed to create cost detail record";
+				}
 			}
+			
 			
 			Map<Integer, BigDecimal> landedCostMap = new LinkedHashMap<Integer, BigDecimal>();
 			I_C_OrderLine orderLine = m_receiptLine.getC_OrderLine();
@@ -758,6 +769,39 @@ public class Doc_MatchInv extends Doc
 		return "";
 	}
 	
+	private String createCostDetailBatchLot(MAcctSchema as,
+			MMatchInv mMatchInv, BigDecimal tAmt, BigDecimal tQty) {
+		int M_InOutLine_ID = mMatchInv.getM_InOutLine_ID();
+		MInOutLineMA mas[] = MInOutLineMA.get(getCtx(), M_InOutLine_ID, getTrxName());
+		if (mas != null && mas.length > 0 )
+		{
+			for (int j = 0; j < mas.length; j++)
+			{
+				MInOutLineMA ma = mas[j];
+				BigDecimal qty = ma.getMovementQty();
+				BigDecimal amt = tAmt.divide(tQty,as.getCostingPrecision(), RoundingMode.HALF_UP)
+								.multiply(qty);
+				
+				if (!MCostDetail.createInvoice(as, getAD_Org_ID(), 
+						getM_Product_ID(), ma.getM_AttributeSetInstance_ID(),
+						m_invoiceLine.getC_InvoiceLine_ID(), 0,		//	No cost element
+						amt, qty,	getDescription(), getTrxName()))
+				{
+					return "Failed to create cost detail record batch lot - Create Invoice";
+				}
+			}
+		} else {
+			if (!MCostDetail.createInvoice(as, getAD_Org_ID(), 
+					getM_Product_ID(), mMatchInv.getM_AttributeSetInstance_ID(),
+					m_invoiceLine.getC_InvoiceLine_ID(), 0,		//	No cost element
+					tAmt, tQty,	getDescription(), getTrxName()))
+			{
+				return "Failed to create cost detail record batch lot - Create Invoice";
+			}
+		}
+		
+		return null;
+	}
 	/**
 	 * Create Facts for material shipment
 	 * @param as accounting schema

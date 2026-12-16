@@ -54,45 +54,51 @@ public class MCostQueue extends X_M_CostQueue
 	 *	@return cost queue or null
 	 */
 	public static MCostQueue get (MProduct product, int M_AttributeSetInstance_ID,
-		MAcctSchema as, int AD_Org_ID, int M_CostElement_ID, String trxName)
+		MAcctSchema as, int AD_Org_ID, int M_CostElement_ID, boolean addition, String trxName)
 	{
 		MCostQueue costQ = null;
-		String sql = "SELECT * FROM M_CostQueue "
-			+ "WHERE AD_Client_ID=? AND AD_Org_ID=?"
-			+ " AND M_Product_ID=?"
-			+ " AND M_AttributeSetInstance_ID=?"
-			+ " AND M_CostType_ID=? AND C_AcctSchema_ID=?"
-			+ " AND M_CostElement_ID=?";
-		PreparedStatement pstmt = null;
-		ResultSet rs = null;
-		try
-		{
-			pstmt = DB.prepareStatement (sql, trxName);
-			pstmt.setInt (1, product.getAD_Client_ID());
-			pstmt.setInt (2, AD_Org_ID);
-			pstmt.setInt (3, product.getM_Product_ID());
-			pstmt.setInt (4, M_AttributeSetInstance_ID);
-			pstmt.setInt (5, as.getM_CostType_ID());
-			pstmt.setInt (6, as.getC_AcctSchema_ID());
-			pstmt.setInt (7, M_CostElement_ID);
-			rs = pstmt.executeQuery ();
-			if (rs.next ())
-				costQ = new MCostQueue (product.getCtx(), rs, trxName); 
-		}
-		catch (Exception e)
-		{
-			s_log.log (Level.SEVERE, sql, e);
-		}
-		finally
-		{
-			DB.close(rs, pstmt);
-			rs = null;
-			pstmt = null;
-		}
-		//	New
-		if (costQ == null)
+		if (!addition) {
+			String sql = "SELECT * FROM M_CostQueue "
+					+ "WHERE AD_Client_ID=? AND AD_Org_ID=?"
+					+ " AND M_Product_ID=?"
+					+ " AND M_AttributeSetInstance_ID=?"
+					+ " AND M_CostType_ID=? AND C_AcctSchema_ID=?"
+					+ " AND M_CostElement_ID=?";
+				PreparedStatement pstmt = null;
+				ResultSet rs = null;
+				try
+				{
+					pstmt = DB.prepareStatement (sql, trxName);
+					pstmt.setInt (1, product.getAD_Client_ID());
+					pstmt.setInt (2, AD_Org_ID);
+					pstmt.setInt (3, product.getM_Product_ID());
+					pstmt.setInt (4, M_AttributeSetInstance_ID);
+					pstmt.setInt (5, as.getM_CostType_ID());
+					pstmt.setInt (6, as.getC_AcctSchema_ID());
+					pstmt.setInt (7, M_CostElement_ID);
+					rs = pstmt.executeQuery ();
+					if (rs.next ())
+						costQ = new MCostQueue (product.getCtx(), rs, trxName); 
+				}
+				catch (Exception e)
+				{
+					s_log.log (Level.SEVERE, sql, e);
+				}
+				finally
+				{
+					DB.close(rs, pstmt);
+					rs = null;
+					pstmt = null;
+				}
+				//	New
+				if (costQ == null)
+					costQ = new MCostQueue (product, M_AttributeSetInstance_ID,
+						as, AD_Org_ID, M_CostElement_ID, trxName);
+		} else {
 			costQ = new MCostQueue (product, M_AttributeSetInstance_ID,
-				as, AD_Org_ID, M_CostElement_ID, trxName);
+					as, AD_Org_ID, M_CostElement_ID, trxName);
+		}
+		
 		return costQ;
 	}	//	get
 
@@ -118,7 +124,7 @@ public class MCostQueue extends X_M_CostQueue
 		if (M_ASI_ID != 0)
 			sql.append(" AND M_AttributeSetInstance_ID=?");
 		sql.append(" AND CurrentQty<>0 ")
-			.append("ORDER BY M_AttributeSetInstance_ID ");
+			.append("ORDER BY Created ");
 		if (!ce.isFifo())
 			sql.append("DESC");
 		PreparedStatement pstmt = null;

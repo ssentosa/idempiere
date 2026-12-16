@@ -35,6 +35,7 @@ import org.compiere.model.MCostDetail;
 import org.compiere.model.MCurrency;
 import org.compiere.model.MInOut;
 import org.compiere.model.MInOutLine;
+import org.compiere.model.MInOutLineMA;
 import org.compiere.model.MMatchPO;
 import org.compiere.model.MOrder;
 import org.compiere.model.MOrderLandedCostAllocation;
@@ -636,14 +637,21 @@ public class Doc_MatchPO extends Doc
 			
 			if (tAmt.scale() > as.getCostingPrecision())
 				tAmt = tAmt.setScale(as.getCostingPrecision(), RoundingMode.HALF_UP);
-			// Set Total Amount and Total Quantity from Matched PO 
-			if (!MCostDetail.createOrder(as, m_oLine.getAD_Org_ID(), 
-					getM_Product_ID(), mMatchPO.getM_AttributeSetInstance_ID(),
-					m_oLine.getC_OrderLine_ID(), 0,		//	no cost element
-					tAmt, tQty,			//	Delivered
-					m_oLine.getDescription(), getTrxName()))
-			{
-				return "SaveError";
+			if (as.getCostingLevel().equalsIgnoreCase(MAcctSchema.COSTINGLEVEL_BatchLot)) {
+				//Added by SS, Surya Sentosa, for FIFO Batch Lot Costing
+				String error = createCostDetailBatchLot(as, mMatchPO, tAmt, tQty);
+				if (!Util.isEmpty(error))
+					return error;
+			} else {
+				// Set Total Amount and Total Quantity from Matched PO 
+				if (!MCostDetail.createOrder(as, m_oLine.getAD_Org_ID(), 
+						getM_Product_ID(), mMatchPO.getM_AttributeSetInstance_ID(),
+						m_oLine.getC_OrderLine_ID(), 0,		//	no cost element
+						tAmt, tQty,			//	Delivered
+						m_oLine.getDescription(), getTrxName()))
+				{
+					return "SaveError";
+				}
 			}
 			
 			if (!mMatchPO.isReversal())
@@ -680,13 +688,49 @@ public class Doc_MatchPO extends Doc
 					amt, tQty,			//	Delivered
 					m_oLine.getDescription(), getTrxName()))
 			{
-				return "SaveError";
+				return "SaveError Cost Detail Landed Cost Adjustment - CreateOrder";
 			}
 		}
 		return null;
 	}
 
+	private String createCostDetailBatchLot(MAcctSchema as,
+			MMatchPO mMatchPO, BigDecimal tAmt, BigDecimal tQty) {
+		int M_InOutLine_ID = mMatchPO.getM_InOutLine_ID();
+		MInOutLineMA mas[] = MInOutLineMA.get(getCtx(), M_InOutLine_ID, getTrxName());
+		if (mas != null && mas.length > 0 )
+		{
+			for (int j = 0; j < mas.length; j++)
+			{
+				MInOutLineMA ma = mas[j];
+				BigDecimal qty = ma.getMovementQty();
+				BigDecimal amt = tAmt.divide(tQty,as.getCostingPrecision(), RoundingMode.HALF_UP)
+								.multiply(qty);
+				
+				if (!MCostDetail.createOrder(as, m_oLine.getAD_Org_ID(), 
+						getM_Product_ID(), ma.getM_AttributeSetInstance_ID(),
+						m_oLine.getC_OrderLine_ID(), 0,
+						amt, qty,			//	Delivered
+						m_oLine.getDescription(), getTrxName()))
+				{
+					return "SaveError Cost Detail Batch Lot - CreateOrder";
+				}
+			}
+		} else {
+			if (!MCostDetail.createOrder(as, m_oLine.getAD_Org_ID(), 
+					getM_Product_ID(), mMatchPO.getM_AttributeSetInstance_ID(),
+					m_oLine.getC_OrderLine_ID(), 0,		//	no cost element
+					tAmt, tQty,			//	Delivered
+					m_oLine.getDescription(), getTrxName()))
+			{
+				return "SaveError Cost Detail Batch Lot - CreateOrder";
+			}
+		}
+		
+		return null;
+	}
 
+	
 	@Override
 	public boolean isDeferPosting() {
 		return m_deferPosting;

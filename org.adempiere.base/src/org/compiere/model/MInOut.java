@@ -1534,7 +1534,7 @@ public class MInOut extends X_M_InOut implements DocAction, IDocsPostProcess
 					}
 					if (qtyma.subtract(qtyDiff).signum() != 0) {
 						m_processMsg = "@M_AttributeSet_ID@ @IsMandatory@ (@Line@ #" + lines[i].getLine() +
-								", @M_Product_ID@=" + product.getValue() + ")";
+								", @M_Product_ID@=" + product.getValue() + ") Qty Attribute = " + qtyma + ", Qty Line = " + qtyDiff;
 						return DocAction.STATUS_Invalid;
 					}
 				}
@@ -3136,6 +3136,7 @@ public class MInOut extends X_M_InOut implements DocAction, IDocsPostProcess
 		MInOutLine iol = new MInOutLine (this);
 		iol.setM_Product_ID(M_Product_ID, C_UOM_ID);	//	Line UOM
 		iol.setQty(Qty);							//	Movement/Entered
+		
 		//
 		MOrderLine ol = null;
 		MRMALine rmal = null;

@@ -1113,7 +1113,7 @@ public class MProduct extends X_M_Product implements ImmutablePOSupport
 		else if (MAcctSchema.COSTINGLEVEL_BatchLot.equals(costingLevel))
 		{
 			AD_Org_ID = 0;
-			if (M_ASI_ID == 0)
+			if (this.getM_AttributeSet_ID() > 0 && M_ASI_ID == 0)
 				return null;
 		}
 		MCostElement ce = MCostElement.getMaterialCostElement(getCtx(), costingMethod, AD_Org_ID);

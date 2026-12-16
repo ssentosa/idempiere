@@ -92,9 +92,10 @@ public class InvoiceGen extends GenForm
 	private String getOrderSQL()
 	{
 	    StringBuilder sql = new StringBuilder(
-	            "SELECT C_Order_ID, o.Name, dt.Name, DocumentNo, bp.Name, DateOrdered, TotalLines "
+	            "SELECT ic.C_Order_ID, o.Name, dt.Name, io.DocumentNo, bp.Name, ic.DateOrdered, ic.TotalLines "
 	    		// use C_Order instead of C_Invoice_Candidate_v for access purposes, will be replaced later
 	            + "FROM C_Order ic, AD_Org o, C_BPartner bp, C_DocType dt "
+	            + "JOIN M_InOut io ON io.C_Order_ID=ic.C_Order_ID "
 	            + "WHERE ic.AD_Org_ID=o.AD_Org_ID"
 	            + " AND ic.C_BPartner_ID=bp.C_BPartner_ID"
 	            + " AND ic.C_DocType_ID=dt.C_DocType_ID"

@@ -192,17 +192,17 @@ public class WAssignmentDialog extends Window implements EventListener<Event>
 		row.appendCellChild(div, 2);
 		rows.appendChild(row);
 		
-		row = new Row();
-		row.appendChild(LayoutUtils.makeRightAlign(lQty));		
-		row.appendChild(fQty);
-		row.appendChild(lUOM);
-		rows.appendChild(row);
-		
-		row = new Row();
-		row.appendCellChild(LayoutUtils.makeRightAlign(lName), 1);
-		row.appendCellChild(fName, 2);
-		fName.setStyle("width: 100%");
-		rows.appendChild(row);
+//		row = new Row();
+//		row.appendChild(LayoutUtils.makeRightAlign(lQty));		
+//		row.appendChild(fQty);
+//		row.appendChild(lUOM);
+//		rows.appendChild(row);
+//		
+//		row = new Row();
+//		row.appendCellChild(LayoutUtils.makeRightAlign(lName), 1);
+//		row.appendCellChild(fName, 2);
+//		fName.setStyle("width: 100%");
+//		rows.appendChild(row);
 		
 		row = new Row();
 		row.appendCellChild(LayoutUtils.makeRightAlign(lDescription), 1);

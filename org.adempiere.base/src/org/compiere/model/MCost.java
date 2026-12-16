@@ -248,6 +248,11 @@ public class MCost extends X_M_Cost
 		BigDecimal otherCost = otherCostEach.multiply(qty);
 
 		//	Costs
+		// Fixing NULL Material Cost, by SS, Surya Sentosa, Kosta-Consulting
+		if (materialCost ==null) {
+			materialCost = Env.ZERO;
+		}
+		//
 		BigDecimal costs = otherCost.add(materialCost);
 		if (costs.signum() == 0)
 			return null;

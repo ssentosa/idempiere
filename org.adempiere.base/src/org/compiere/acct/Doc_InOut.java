@@ -658,6 +658,7 @@ public class Doc_InOut extends Doc
 					if (MAcctSchema.COSTINGMETHOD_AveragePO.equals(costingMethod) ||
 						MAcctSchema.COSTINGMETHOD_AverageInvoice.equals(costingMethod) ||
 						MAcctSchema.COSTINGMETHOD_LastPOPrice.equals(costingMethod)  ||
+						MAcctSchema.COSTINGMETHOD_Fifo.equals(costingMethod)  ||
 						( MAcctSchema.COSTINGMETHOD_StandardCosting.equals(costingMethod) &&  MAcctSchema.COSTINGLEVEL_BatchLot.equals(product.getCostingLevel(as))))
 					{
 						// Low - check if c_orderline_id is valid

@@ -1870,7 +1870,15 @@ public final class Env
 					outStr.append(MRefList.getListDescription(getCtx(), DB.getSQLValueStringEx(null, "SELECT Name FROM AD_Reference WHERE AD_Reference_ID = ?", refID), (String) value));
 			} else if (value instanceof Date) {
 				SimpleDateFormat df = new SimpleDateFormat(format);
-				outStr.append(df.format((Date)value));
+//				outStr.append(df.format((Date)value));
+				//added by SS, Surya Sentosa, Kosta-Consulting, month romawi
+				if (format.equals("MM")) {
+					String[] romawi = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"};
+					int month = Integer.parseInt(df.format((Date)value));
+					outStr.append(romawi[month-1]);
+				} else {
+					outStr.append(df.format((Date)value));
+				}
 			} else if (value instanceof Number) {
 				DecimalFormat df = new DecimalFormat(format);
 				outStr.append(df.format(((Number)value).doubleValue()));
