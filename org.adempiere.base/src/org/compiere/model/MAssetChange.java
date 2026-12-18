@@ -158,4 +158,9 @@ public class MAssetChange extends X_A_Asset_Change
 	
 		return ac;
 	}
+
+	public void setC_Activity_ID(int get_Table_ID) {
+		// TODO Auto-generated method stub
+		
+	}
 }	//	MAssetChange

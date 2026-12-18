@@ -1932,7 +1932,7 @@ public abstract class PO
 	 * 	Set AD_Client
 	 * 	@param AD_Client_ID client
 	 */
-	final protected void setAD_Client_ID (int AD_Client_ID)
+	public final void setAD_Client_ID (int AD_Client_ID)
 	{
 		set_ValueNoCheck ("AD_Client_ID", Integer.valueOf(AD_Client_ID));
 	}	//	setAD_Client_ID
